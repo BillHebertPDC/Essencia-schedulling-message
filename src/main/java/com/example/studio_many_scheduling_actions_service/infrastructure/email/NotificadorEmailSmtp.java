@@ -30,11 +30,11 @@ public class NotificadorEmailSmtp implements NotificadorEmail {
     public void enviar(String destinatario, String assunto, String corpo) {
         try {
             MimeMessage mensagem = mailSender.createMimeMessage();
-            MimeMessageHelper helper = new MimeMessageHelper(mensagem, "UTF-8");
+            MimeMessageHelper helper = new MimeMessageHelper(mensagem, true, "UTF-8");
             helper.setFrom(remetente);
             helper.setTo(destinatario);
             helper.setSubject(assunto);
-            helper.setText(corpo, false);
+            helper.setText(corpo, EmailHtmlTemplate.envolver(assunto, corpo));
             mailSender.send(mensagem);
             log.info("E-mail enviado via SMTP para {}", mascarar(destinatario));
         } catch (MessagingException | org.springframework.mail.MailException ex) {
