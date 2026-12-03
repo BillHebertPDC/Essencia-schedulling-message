@@ -42,7 +42,20 @@ public class ServicoEnvioWhatsApp implements EnvioWhatsApp {
                 MascaraTelefone.mascarar(notificacao.numero()),
                 parametros.keySet());
 
-        notificadorWhatsApp.enviarTexto(notificacao.numero(), texto);
+        notificadorWhatsApp.enviarTexto(normalizarNumero(notificacao.numero()), texto);
+    }
+
+    /**
+     * Garante o DDI 55: numeros brasileiros costumam ser gravados sem o codigo
+     * do pais (DDD + numero = 10 ou 11 digitos). Sem isso o chatId fica
+     * invalido para o WhatsApp.
+     */
+    private String normalizarNumero(String numero) {
+        String digitos = numero.replaceAll("\\D", "");
+        if (digitos.length() == 10 || digitos.length() == 11) {
+            return "55" + digitos;
+        }
+        return digitos;
     }
 
     String renderizar(String mensagem, Map<String, String> parametros) {
